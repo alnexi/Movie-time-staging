@@ -26,8 +26,19 @@ jobs:
       - name: Restore
         run: dotnet restore tests/MovieTime.Tests/MovieTime.Tests.csproj
 
-      - name: Build installer artifacts (for InstallerTests)
-        run: pwsh -NoProfile -File .\build-installer.ps1
+      - name: Build installer artifacts (for InstallerTests and Phase 1 Beta)
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_EVENT_NAME -eq 'pull_request' -and $env:GITHUB_HEAD_REF -eq 'feature/river-next-multiwindow-manual-tv') {
+            & .\build-installer.ps1 `
+              -ProductVersion '1.6.0-beta.1' `
+              -SourceCommit 'e63c2e206a91cd0c355990525585fcefc9a214bc' `
+              -ArtifactDirectory (Join-Path $env:GITHUB_WORKSPACE 'beta-artifact') `
+              -ArtifactFileName 'River-Next-Beta-Phase1-x64.exe'
+          } else {
+            & .\build-installer.ps1
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run tests
         run: dotnet test tests/MovieTime.Tests/MovieTime.Tests.csproj --configuration Release --logger "console;verbosity=normal" --logger "trx;LogFileName=tests.trx"
@@ -62,6 +73,17 @@ jobs:
           name: test-results
           path: tests/MovieTime.Tests/TestResults
           if-no-files-found: ignore
+
+      - name: Upload Phase 1 Beta installer
+        if: success() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/river-next-multiwindow-manual-tv'
+        uses: actions/upload-artifact@v4
+        with:
+          name: River-Next-Beta-Phase1-x64
+          path: |
+            beta-artifact/River-Next-Beta-Phase1-x64.exe
+            beta-artifact/River-Next-Beta-Phase1-x64.exe.sha256
+          if-no-files-found: error
+          retention-days: 14
 
   build:
     name: Build solution (x64)
