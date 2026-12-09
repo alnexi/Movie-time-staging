@@ -42,6 +42,14 @@ jobs:
             "=== FAILED: $($t.testName)"
             $t.Output.ErrorInfo.Message
             $t.Output.ErrorInfo.StackTrace
+            $msg = ($t.Output.ErrorInfo.Message -replace '[\r\n]+', ' ')
+            "::error title=Failed test::$($t.testName) - $msg"
+          }
+          if ($failed.Count -gt 0) {
+            "### Failing tests ($($failed.Count))" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            foreach ($t in $failed) {
+              "- ``$($t.testName)``" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            }
           }
 
       - name: Upload test results
