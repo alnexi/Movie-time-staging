@@ -27,7 +27,30 @@ jobs:
         run: dotnet restore tests/MovieTime.Tests/MovieTime.Tests.csproj
 
       - name: Run tests
-        run: dotnet test tests/MovieTime.Tests/MovieTime.Tests.csproj --configuration Release --logger "console;verbosity=normal"
+        run: dotnet test tests/MovieTime.Tests/MovieTime.Tests.csproj --configuration Release --logger "console;verbosity=normal" --logger "trx;LogFileName=tests.trx"
+
+      - name: Report failing tests
+        if: always()
+        shell: pwsh
+        run: |
+          $file = "tests/MovieTime.Tests/TestResults/tests.trx"
+          if (-not (Test-Path $file)) { "No TRX file found"; exit 0 }
+          [xml]$trx = Get-Content $file
+          $failed = @($trx.TestRun.Results.UnitTestResult | Where-Object { $_.outcome -eq 'Failed' })
+          "Failed tests: $($failed.Count)"
+          foreach ($t in $failed) {
+            "=== FAILED: $($t.testName)"
+            $t.Output.ErrorInfo.Message
+            $t.Output.ErrorInfo.StackTrace
+          }
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: tests/MovieTime.Tests/TestResults
+          if-no-files-found: ignore
 
   build:
     name: Build solution (x64)
