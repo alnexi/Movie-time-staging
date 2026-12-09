@@ -505,7 +505,8 @@ public sealed partial class MainWindow : Window
         {
             var services = App.Current.Services;
             playerService = ActivatorUtilities.CreateInstance<VlcPlayerService>(services);
-            playerViewModel = ActivatorUtilities.CreateInstance<PlayerViewModel>(services, playerService);
+            // Secondary windows may override HUD appearance without changing the global preference.
+            playerViewModel = ActivatorUtilities.CreateInstance<PlayerViewModel>(services, playerService, true);
             playbackWindow = new PlaybackWindow(filePath, playerViewModel, playerService, OnPlaybackWindowClosed);
 
             if (!_playbackWindows.TryAdd(filePath, playbackWindow))

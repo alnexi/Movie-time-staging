@@ -207,7 +207,7 @@ public sealed partial class PlayerView : UserControl
             foreach (var pill in new[]
             {
                 BackButtonBorder, HomeButtonBorder, VolumeControlBorder, SpeedControlBorder,
-                InfoButtonBorder, InSightButtonBorder, ContinueWatchingButtonBorder,
+                InfoButtonBorder, InSightButtonBorder, ContinueWatchingButtonBorder, HudAppearanceButtonBorder,
                 PreviousPlaylistBorder, SeekBackwardBorder, SeekForwardBorder, NextPlaylistBorder,
                 SubtitleButtonBorder, AudioButtonBorder, FullscreenButtonBorder
             })
@@ -243,7 +243,7 @@ public sealed partial class PlayerView : UserControl
             foreach (var pill in new[]
             {
                 BackButtonBorder, HomeButtonBorder, VolumeControlBorder, SpeedControlBorder,
-                InfoButtonBorder, InSightButtonBorder, ContinueWatchingButtonBorder
+                InfoButtonBorder, InSightButtonBorder, ContinueWatchingButtonBorder, HudAppearanceButtonBorder
             })
             {
                 if (pill == null) continue;
@@ -333,6 +333,21 @@ public sealed partial class PlayerView : UserControl
     private void OnAudioDelayResetClicked(object sender, RoutedEventArgs e)
     {
         ViewModel?.ResetAudioDelayCommand.Execute(null);
+    }
+
+    private void OnUseGlobalHudAppearanceClicked(object sender, RoutedEventArgs e)
+    {
+        ViewModel?.SetHudAppearanceOverride(null);
+    }
+
+    private void OnSetTintedHudAppearanceClicked(object sender, RoutedEventArgs e)
+    {
+        ViewModel?.SetHudAppearanceOverride(PlayerHudAppearance.Tinted);
+    }
+
+    private void OnSetTransparentHudAppearanceClicked(object sender, RoutedEventArgs e)
+    {
+        ViewModel?.SetHudAppearanceOverride(PlayerHudAppearance.Transparent);
     }
 
     private void OnSubtitleSizeSmallClicked(object sender, RoutedEventArgs e)
