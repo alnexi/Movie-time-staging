@@ -78,5 +78,8 @@ jobs:
       - name: Restore
         run: dotnet restore MovieTime.sln
 
-      - name: Build
+      - name: Build Debug (x64)
+        run: dotnet build MovieTime.sln --configuration Debug -p:Platform=x64 --no-restore
+
+      - name: Build Release (x64)
         run: dotnet build MovieTime.sln --configuration Release -p:Platform=x64 --no-restore
